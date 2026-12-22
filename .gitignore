@@ -1,0 +1,8 @@
+/docs/
+/feedback/
+/renders/
+/node_modules/
+.DS_Store
+*.log
+__pycache__/
+/web/vendor/
