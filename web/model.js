@@ -1,4 +1,4 @@
-import {radiators,plumbing} from './plumbing.js'
+import {radiators,plumbing,heatCollector} from './plumbing.js'
 import {bathroom} from './bath.js'
 import {electrical} from './electric.js'
 import {fixtures} from './lighting.js'
@@ -252,11 +252,52 @@ export function build(scene){
  for(const u of [421,449,477])shelves(u,365,28,25,'Z')
  for(const u of [387,508])shelves(u,347,30,60,'X')
  name='Шкаф в прихожей';page=30
+ let collectorDoor,collectorHandle,collectorHinge
  for(let j=0;j<5;j++){
-   const u=bathX+16+j*33.95
-   box(u,453,j?33.55:31.5,31,32,cream,0,.6)
-   face(box(u,453,j?33.55:31.5,31,105,ivory,32,.6),'S')
+   const u=bathX+16+j*33.95,w=j?33.55:31.5
+   if(j!==4)box(u,453,w,31,32,cream,0,.6)
+   else{
+     // Сервисная секция у входа. Ниша в независимой фальшспинке шкафа
+     // (около 140 мм глубиной), существующая стена сохраняется целой.
+     for(const sign of [-1,1])box(u+sign*(w-1)/2,453,1,31,32,cream)
+     box(u,453,w-2,31,1.5,cream,30.5)
+     box(u,467.4,w-2,1.1,32,cream)
+     box(u,460.2,w-2,1.2,3,cream)
+     const niche=24.5
+     for(const sign of [-1,1])box(u+sign*(niche/2+.6),463.5,1.2,7.6,27,ivory,3)
+     box(u,463.5,niche,7.6,1.4,ivory,29)
+     name='Сервисная ниша отопления';page=8
+     box(u,467,niche,0.8,26,0xcbd0cc,3)
+     for(const [i,color] of [0xb99a68,0xa2a7a5].entries()){
+       const cy=heatCollector.y[i],cz=heatCollector.z[i]
+       line(heatCollector.x-8.5,cz,heatCollector.x+8.5,cz,2.2,2.2,color,cy-1.1)
+       for(const cx of [430+i*2.8,437+i*2.8,444]){
+         round(cx,cz,.83,3,color,cy-2.5)
+         box(cx,cz-1.1,2.1,1.7,1.1,i?0x397db3:0xb3453b,cy+1)
+         // Подводка под коллектором в пределах сервисного шкафа.
+         round(cx,cz,.48,cy-3,i?0x806243:0xc77d3b,0)
+       }
+     }
+     name='Сервисная дверца коллектора';page=30
+     collectorHinge=[u-w/2+.45,437.45]
+     collectorDoor=box(u,437.45,w-1,1.2,31,cream,.5,.45)
+     collectorHandle=box(u+12.3,436.55,1.25,1.2,7,walnut,17.5,.2)
+     for(const m of [collectorDoor,collectorHandle])m.userData.collectorDoor=true
+     name='Шкаф в прихожей';page=30
+   }
+   face(box(u,453,w,31,105,ivory,32,.6),'S')
    face(box(u+13,437,1.5,2,12,walnut,49),'S')
+ }
+ const doorParts=[collectorDoor,collectorHandle].map(m=>({
+   m,dx:m.position.x-collectorHinge[0],dz:m.position.z-collectorHinge[1]
+ }))
+ function collectorAccess(open){
+   const angle=open?Math.PI*.45:0,c=Math.cos(angle),s=Math.sin(angle)
+   for(const {m,dx,dz} of doorParts){
+     m.position.x=collectorHinge[0]+dx*c+dz*s
+     m.position.z=collectorHinge[1]-dx*s+dz*c
+     m.rotation.y=angle
+   }
  }
  name='Банкетка';page=29
  box(513,415,21,46,22,wine,0,4)
@@ -346,5 +387,5 @@ export function build(scene){
  name='Вывод полотенцесушителя'
  box(278,413,2,3,3,0xcc5738,9)
  finishes(groups)
- return {groups,lamps,curtains}
+ return {groups,lamps,curtains,collectorAccess}
 }

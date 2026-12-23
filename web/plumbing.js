@@ -1,5 +1,8 @@
 import * as T from 'three'
 
+// Общая привязка двух гребёнок в технической нише шкафа.
+export const heatCollector={x:436,z:[463,465.3],y:[26,18],length:17}
+
 // Лист 008: два радиатора по 930 × 550 мм. Глубина и отступ от пола условны.
 export function radiators({box,round,label}){
  for(const [name,x,z] of [['Радиатор гостиной',278.5,68.5],['Радиатор спальни',497,138]]){
@@ -57,15 +60,15 @@ export function plumbing(group,acOutlets){
  const under=-3.3
  // Существующий пучок у входа: условно 2 линии отопления + ГВС/ХВС.
  // Разделение отопления только на доступном коллекторе в шкафу.
- header('Коллектор отопления · подача',8,'supply',436,26,449,17)
- header('Коллектор отопления · обратка',8,'return',436,18,454,17)
+ header('Коллектор отопления · подача',8,'supply',heatCollector.x,heatCollector.y[0],heatCollector.z[0],heatCollector.length)
+ header('Коллектор отопления · обратка',8,'return',heatCollector.x,heatCollector.y[1],heatCollector.z[1],heatCollector.length)
  for(const [i,kind] of ['supply','return'].entries()){
-   const x=470+i*3.1,z=449+i*5,y=26-i*8
+   const x=470+i*3.1,z=heatCollector.z[i],y=heatCollector.y[i]
    continuous('Ввод отопления · '+(i?'обратка':'подача'),8,kind,
      [[x,under,478],[x,under,461+i*3],[444,under,461+i*3],[444,under,z],[444,y,z]])
  }
  for(const [i,kind] of ['supply','return'].entries()){
-   const off=i*2.8,y=26-i*8,z=449+i*5
+   const off=i*2.8,y=heatCollector.y[i],z=heatCollector.z[i]
    const a=278.5+18.5+i*3,b=497+18.5+i*3
    continuous('Радиатор 1 · '+(i?'обратка':'подача')+' · цельная труба',8,kind,[
      [430+off,y,z],[430+off,under,z],[430+off,under,407+off],
@@ -152,17 +155,6 @@ export function plumbing(group,acOutlets){
    sprite.scale.set(61,23,1);sprite.position.set(x,y,z)
    sprite.userData={pass:true,pipeCategory:category};sprite.renderOrder=6;group.add(sprite)
  }
- marker('Кондиционер 1',329,163,137,'condensate')
- marker('Кондиционер 2',411,163,137,'condensate')
- marker('Спуск у штор',360,88,130,'condensate')
- marker('Под подоконником',271,79,43,'condensate')
- marker('За ТВ-панелью',231,169,43,'condensate')
- marker('Радиатор 1',278,109,40,'heating')
- marker('Радиатор 2',497,164,40,'heating')
- marker('Мойка и сифон',248,298,37,['water','condensate'])
- marker('Раковина',247,373,34,'water')
- marker('Ванна',181,389,54,'water')
  marker('Гидроузел',239,455,25,'water')
- marker('Коллектор отопл.',408,438,30,'heating')
- marker('Ввод под дверью',481,459,10,['heating','water'])
+ marker('Коллектор отопления',408,443,30,'heating')
 }

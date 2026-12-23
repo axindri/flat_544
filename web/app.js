@@ -26,7 +26,8 @@ renderer.shadowMap.enabled=true
 renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.localClippingEnabled=true
-const {groups,lamps,curtains}=build(scene)
+const {groups,lamps,curtains,collectorAccess}=build(scene)
+let collectorOpen=false
 const details=constructionViews()
 let activeDetail=null
 batchDetails(groups)
@@ -379,6 +380,7 @@ function setPipesView(on){
  camera.zoom=1.45;camera.updateProjectionMatrix();render()
 }
 function resetAll(){
+ collectorOpen=false;collectorAccess(false)
  beforePipes=null
  setDesign('main')
  apply(3);tab(0)
@@ -415,6 +417,17 @@ function selectObject(obj){
  label.append(document.createElement('button'),document.createElement('button'))
  label.children[0].textContent=pad(page)+' ↗';label.children[0].onclick=()=>{if(panel.hidden)menuToggle.click();openSheet(page)}
  label.children[1].textContent='×';label.children[1].onclick=clear
+ if(chosen.userData.collectorDoor){
+   const access=document.createElement('button')
+   access.textContent=collectorOpen?'Закрыть':'Открыть'
+   access.onclick=()=>{
+     collectorOpen=!collectorOpen
+     collectorAccess(collectorOpen)
+     clear();render()
+   }
+   label.insertBefore(access,label.children[1])
+ }
+
  if(!sheets.hidden&&sheet!==+select.value)openSheet(page)
  render()
 }
