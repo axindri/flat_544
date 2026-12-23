@@ -114,3 +114,7 @@ main.menu-closed{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0
  main.menu-closed{grid-template-rows:minmax(0,1fr)}
  #interiorRows,#engineeringRows{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 }
+
+#sectionInfo{padding:12px;background:#e5efea;color:#24473f;border-radius:9px;font-size:13px}
+
+#pipeFilter{width:100%;padding:9px;background:#f1f5f3;border:1px solid #d7e2dd;border-radius:8px;color:#24473f;font:inherit;margin:0 0 8px}

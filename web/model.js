@@ -329,7 +329,7 @@ export function build(scene){
    acOutlets.push([wallX+dir*5.3,acY-mm(150),acZ+mm(375)])
  }
  layer('heating','Радиаторы',8)
- radiators({box,label,face})
+ radiators({box,round,label})
  layer('pipes','Разводка труб · эскиз',13)
  plumbing(group,acOutlets)
  layer('light','Освещение',15)

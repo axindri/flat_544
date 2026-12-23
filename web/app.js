@@ -6,6 +6,7 @@ import * as T from 'three'
 import {OrbitControls} from './vendor/examples/jsm/controls/OrbitControls.js'
 import {build} from './model.js'
 import {designs,designSwitcher} from './designs.js'
+import {constructionViews} from './construction.js'
 const $=s=>document.querySelector(s)
 const stage=$('#stage'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
@@ -26,6 +27,8 @@ renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.type=T.PCFSoftShadowMap
 renderer.localClippingEnabled=true
 const {groups,lamps,curtains}=build(scene)
+const details=constructionViews()
+let activeDetail=null
 batchDetails(groups)
 prepareMaterials(scene,lamps)
 const changeMaterials=designSwitcher(groups,render)
@@ -37,10 +40,10 @@ let pending=0,settle=0,moving=false,hasShadow=false
 function draw(fast=false,quality=pixelRatio){
  const ratio=fast?Math.min(1,900/Math.max(stage.clientWidth,stage.clientHeight)):quality
  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
- updateWalls(groups,camera,controls,mode,+$('#height').value)
+ if(!activeDetail)updateWalls(groups,camera,controls,mode,+$('#height').value)
  renderer.shadowMap.needsUpdate=!fast||!hasShadow
  hasShadow=true
- renderer.render(scene,camera)
+ renderer.render(activeDetail?.scene||scene,camera)
 }
 function render(){
  if(pending)return
@@ -61,17 +64,21 @@ function navigate(){
 const lights=lighting(scene,lamps,render)
 const picker=$('#roomBar'),trigger=picker.querySelector('summary')
 let room=0,curtain=0,design='main',beforePipes=null
-const scenes=['Вся квартира','Прихожая','Санузел','Кухня-гостиная','Спальня','Гардеробная','Лоджия']
+const scenes=['Вся квартира','Прихожая','Санузел','Кухня-гостиная','Спальня','Гардеробная','Лоджия','Пирог пола','Натяжной потолок']
 const options=scenes.map((name,i)=>{
  const b=document.createElement('button')
  const photo=[0,11,21,9,14,1,18][i]
- b.innerHTML='<img alt="" src="'+(photo?'views/'+photo+'.jpg':'pages/p-03.jpg')+'">'+name
+ const thumb=i>=7?'pages/p-'+(i===7?'21':'23')+'.jpg':photo?'views/'+photo+'.jpg':'pages/p-03.jpg'
+ b.innerHTML='<img alt="" src="'+thumb+'">'+name
  b.onclick=()=>{setRoom(i);drawPlan(false);focusRoom();trigger.focus()}
  $('#scenes').append(b)
  return b
 })
 function setRoom(i){
  room=Number.isInteger(i)&&scenes[i]?i:0
+ activeDetail=details[room-7]||null
+ $('#sectionInfo').hidden=!activeDetail
+ $('#sectionInfo').textContent=activeDetail?.description||''
  picker.open=false
  trigger.textContent=scenes[room]
  options.forEach((b,j)=>b.setAttribute('aria-current',j===room))
@@ -102,7 +109,7 @@ function focusRoom(){
  const i=room
  clear()
  view(false)
- if(!i)return
+ if(!i||activeDetail)return
  controls.target.set(...centers[i])
  camera.position.copy(controls.target).add(i===6?new T.Vector3(-780,460,330):new T.Vector3(i===2?230:i===3?-170:360,570,760))
  camera.zoom=[1,1.8,3.05,1.65,2.1,2.5,3.25][i]
@@ -130,6 +137,15 @@ controls.addEventListener('start',()=>{interacting=true})
 controls.addEventListener('end',()=>{interacting=false})
 controls.addEventListener('change',()=>interacting?navigate():render())
 function view(top){
+ if(activeDetail){
+   controls.target.set(...activeDetail.target)
+   camera.position.copy(controls.target).add(new T.Vector3(...(top?[0,900,.01]:activeDetail.offset)))
+   const availableWidth=Math.max(605,670*stage.clientWidth/Math.max(1,stage.clientHeight))
+   camera.zoom=activeDetail.zoom*Math.min(1,availableWidth/790)
+   $('#iso').classList.toggle('active',!top)
+   $('#top').classList.toggle('active',top)
+   camera.updateProjectionMatrix();controls.update();render();return
+ }
  controls.target.set(337,36,260)
  camera.position.set(...(top?[337,900,260.01]:[615,850,845]))
  camera.zoom=top?1.17:1.08
@@ -151,7 +167,7 @@ canvas.ondblclick=()=>{
  controls.target.copy(center);camera.zoom=Math.min(16,Math.max(3,camera.zoom*1.6))
  camera.updateProjectionMatrix();controls.update();render()
 }
-$('#top').onclick=()=>{setRoom(0);view(true)}
+$('#top').onclick=()=>{if(!activeDetail)setRoom(0);view(true)}
 $('#export').onclick=()=>{
  draw(false,Math.min(devicePixelRatio,2))
  const link=document.createElement('a')
@@ -222,6 +238,17 @@ titles.forEach((title,j)=>{
  select.add(new Option(label,i))
  b.textContent=label;b.onclick=()=>apply(i);sheets.append(b)
 })
+const pipeFilter=$('#pipeFilter')
+function filterPipes(value){
+ pipeFilter.value=value
+ const categories={heating:['supply','return'],water:['hot','cold','drain'],condensate:['condensate']}
+ for(const m of groups.pipes.children){
+   const {pipeKind,pipeCategory}=m.userData
+   m.visible=value==='all'||(pipeKind?categories[value].includes(pipeKind):!pipeCategory||pipeCategory.includes(value))
+ }
+ render()
+}
+pipeFilter.onchange=()=>filterPipes(pipeFilter.value)
 function enable(id,on){
  if(id==='light')$('#lamps').checked=on
  if(id==='electric')$('#legend').hidden=!on
@@ -241,6 +268,7 @@ function apply(i){
  if([15,16,18].includes(i))enable('light',true)
  if([17,18,19].includes(i))enable('electric',true)
  if(i===13||i===14)enable('furniture',false)
+ if(i===8||i===13){enable('furniture',false);enable('ac',false);enable('pipes',true);filterPipes(i===8?'heating':'water')}
  if(i===17)enable('vent',true)
  if([2,4,5,6,7,20,22,24,25,28].includes(i)){enable('heating',false);enable('ac',false)}
  view(i<29)
@@ -346,6 +374,7 @@ function setPipesView(on){
    room,camera:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom,top:$('#top').classList.contains('active')}
  setRoom(0)
  for(const id in layers)enable(id,['walls','inner','floor','heating','pipes','ac'].includes(id))
+ filterPipes('all')
  setMode('auto');view(true)
  camera.zoom=1.45;camera.updateProjectionMatrix();render()
 }
@@ -365,7 +394,7 @@ const ray=new T.Raycaster()
 let down
 canvas.onpointerdown=e=>down=[e.clientX,e.clientY]
 canvas.onpointerup=e=>{
- if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return
+ if(activeDetail||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return
  const r=canvas.getBoundingClientRect()
  ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},camera)
  clear()
