@@ -346,7 +346,7 @@ function setPipesView(on){
    room,camera:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom,top:$('#top').classList.contains('active')}
  setRoom(0)
  for(const id in layers)enable(id,['walls','inner','floor','heating','pipes','ac'].includes(id))
- setMode('low');view(true)
+ setMode('auto');view(true)
  camera.zoom=1.45;camera.updateProjectionMatrix();render()
 }
 function resetAll(){
