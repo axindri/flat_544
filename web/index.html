@@ -11,8 +11,14 @@
 <button id="reset" title="Вернуть исходный вид, слои, свет и шторы">↺ Сбросить всё</button>
 <div id="tools"><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button><button id="iso" class="active">3D</button><button id="top">Сверху</button><button id="export" title="Сохранить ракурс">↓ PNG</button></div>
 </section>
-<aside><nav><button class="active">Слои</button><button>Свет</button><button>Листы</button><button>Рендеры</button></nav>
-<div id="layers"><h3>Стены</h3><div id="modes"><button data-mode="low">Срез</button><button data-mode="auto">Авто</button><button data-mode="full">Целиком</button></div><p id="hint"></p><input type="range" min="5" max="100" aria-label="Высота среза" value="100" id="height"><div class="ends">Высота среза<span id="meters">2,87 м</span></div><h3>Шторы в гостиной</h3><div id="curtains" class="presets"><button>Открыты</button><button>Наполовину</button><button>Закрыты</button></div><h3>Видимость</h3><div id="rows"></div><div id="legend" hidden><h3>Обозначения · 019</h3><div id="keys"></div><p>На схеме три терморегулятора, в ведомости два. У кровати число клавиш на 018 и 019 различается. Расстановка по 019.</p></div></div>
+<aside><div id="designControl"><label for="design">Вариант дизайна</label><select id="design"></select><p id="designDescription"></p><button id="engineering">Разводка труб ↗</button></div><nav><button class="active">Слои</button><button>Свет</button><button>Листы</button><button>Рендеры</button></nav>
+<div id="layers"><h3>Стены</h3><div id="modes"><button data-mode="low">Срез</button><button data-mode="auto">Авто</button><button data-mode="full">Целиком</button></div><p id="hint"></p><input type="range" min="5" max="100" aria-label="Высота среза" value="100" id="height"><div class="ends">Высота среза<span id="meters">2,87 м</span></div><h3>Шторы в гостиной</h3><div id="curtains" class="presets"><button>Открыты</button><button>Наполовину</button><button>Закрыты</button></div><h3>Видимость</h3><div id="rows"></div><div id="pipeLegend" hidden><h3>Разводка · эскиз</h3>
+<div class="pipe-key"><i style="background:#ea8b19"></i>Отопление · подача</div>
+<div class="pipe-key"><i style="background:#9c5423"></i>Отопление · обратка</div>
+<div class="pipe-key"><i style="background:#1979dc"></i>Холодная вода</div>
+<div class="pipe-key"><i style="background:#f04444"></i>Горячая вода</div>
+<div class="pipe-key"><i style="background:#65717d"></i>Канализация</div>
+<p>Точки по листам 008 и 013. Маршруты и место коллектора отопления предположительные, линии показаны над полом для наглядности.</p></div><div id="legend" hidden><h3>Обозначения · 019</h3><div id="keys"></div><p>На схеме три терморегулятора, в ведомости два. У кровати число клавиш на 018 и 019 различается. Расстановка по 019.</p></div></div>
 <div id="lighting" hidden><h3>Сценарий</h3><div class="presets"><button>День</button><button>Вечер</button><button>Только LED</button></div>
 <div class="levels"></div><label><input id="lamps" type="checkbox">Показать приборы и ленты</label><button id="compareLights">Сверить с планом 015 ↗</button><p>Яркость ориентировочная. Отображение самих приборов включается в слоях.</p>
 <details open><summary>Группы · лист 018</summary></details></div>

@@ -1,3 +1,4 @@
+import {radiators,plumbing} from './plumbing.js'
 import {bathroom} from './bath.js'
 import {electrical} from './electric.js'
 import {fixtures} from './lighting.js'
@@ -287,6 +288,7 @@ export function build(scene){
  texture.colorSpace=T.SRGBColorSpace
  texture.repeat.set(.29,.52);texture.offset.set(.443,.405)
  art.material.map=texture
+ art.userData.designArt=true
  // Тёмная окантовка постера и диагональная разбивка шпона ТВ-стены.
  for(const v of [110,190])face(box(364.4,v,1,1,98,dark,26),'X')
  for(const h of [25,124])face(box(364.4,150,1,81,1,dark,h),'X')
@@ -312,12 +314,24 @@ export function build(scene){
  function acPart(depth,dy,length,thickness,height,color,radius){
    const part=box(acX+depth*Math.cos(angle),acZ+depth*Math.sin(angle),thickness,length,height,color,acY+dy-height/2,radius)
    part.rotation.y=-angle
-   face(part,'W')
+   face(part,'W').userData.design='original'
  }
  acPart(5,0,mm(750),10,mm(390),ivory,1.5)
  acPart(10,-7,36,.35,2.4,dark,.15)
  acPart(10.3,-7.6,35,.7,.55,cream,.2)
  acPart(10,6.8,36,.25,.45,grey,.1)
+ // Перенос над диваном по рендерам 9–10. На плане 010 блок у ТВ.
+ for(const [depth,dy,length,thickness,height,color,r] of [
+   [5,0,mm(750),10,mm(390),ivory,1.5],[10,-7,36,.35,2.4,dark,.15],
+   [10.3,-7.6,35,.7,.55,cream,.2],[10,6.8,36,.25,.45,grey,.1]
+ ]){
+   const m=box(x-t-depth-.3,acZ,thickness,length,height,color,acY+dy-height/2,r)
+   face(m,'X').userData.design='custom'
+ }
+ layer('heating','Радиаторы',8)
+ radiators({box,label,face})
+ layer('pipes','Разводка труб · эскиз',13)
+ plumbing(group)
  layer('light','Освещение',15)
  const lamps=fixtures({scene,box,round,line,label})
  layer('electric','Электрика',19)

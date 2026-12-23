@@ -99,3 +99,12 @@ details input{flex-shrink:0}
  #roomBar summary,#reset{font-size:12px;padding:9px}
  #scenes{max-height:calc(56dvh - 125px)}
 }
+
+#designControl{padding:0 0 14px}
+#designControl label{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:1px;color:#65746f;margin-bottom:6px}
+#design{width:100%;padding:10px 9px;font:600 14px system-ui;color:#24473f;background:#f1f5f3;border:1px solid #d7e2dd;border-radius:9px}
+#designDescription{font-size:12px;margin:6px 0 8px;line-height:1.4}
+#engineering{width:100%;background:#e5efea;color:#235c50;padding:9px;font-size:13px}
+.pipe-key{display:flex;align-items:center;gap:9px;font-size:13px;margin:7px 0}
+.pipe-key i{width:11px;height:11px;border-radius:50%}
+.original-views{column-span:all;margin:4px 0 10px}

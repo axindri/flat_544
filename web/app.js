@@ -5,6 +5,7 @@ import {updateWalls} from './walls.js'
 import * as T from 'three'
 import {OrbitControls} from './vendor/examples/jsm/controls/OrbitControls.js'
 import {build} from './model.js'
+import {designs,designSwitcher} from './designs.js'
 const $=s=>document.querySelector(s)
 const stage=$('#stage'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,1,3000)
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
@@ -19,6 +20,7 @@ renderer.localClippingEnabled=true
 const {groups,lamps,curtains}=build(scene)
 batchDetails(groups)
 prepareMaterials(scene,lamps)
+const changeMaterials=designSwitcher(groups,render)
 const controls=new OrbitControls(camera,canvas)
 controls.maxPolarAngle=Math.PI*.475
 controls.minZoom=.5;controls.maxZoom=24;controls.zoomToCursor=true
@@ -50,7 +52,7 @@ function navigate(){
 }
 const lights=lighting(scene,lamps,render)
 const picker=$('#roomBar'),trigger=picker.querySelector('summary')
-let room=0,curtain=0
+let room=0,curtain=0,design='main'
 const scenes=['Вся квартира','Прихожая','Санузел','Кухня-гостиная','Спальня','Гардеробная','Лоджия']
 const options=scenes.map((name,i)=>{
  const b=document.createElement('button')
@@ -152,7 +154,7 @@ $('#export').onclick=()=>{
 const titles='Обложка|Обмеры|Мебель|Демонтаж|Монтаж|Гипсокартон|Перепланировка|Отопление|Монтажные узлы|Кондиционеры|Дверные проёмы|Двери|Сантехника|Оборудование|Освещение|Светильники|Электрооборудование|Группы света|Розетки и выключатели|Пол|Узлы пола|Потолки|Разрез потолка|Плинтусы|Отделка стен|Узлы отделки|Ведомость отделки|Схема развёрток|Прихожая I|Прихожая II|Санузел I|Санузел II|Кухня-гостиная I|Кухня-гостиная II|Кухня-гостиная III|Кухня-гостиная IV|Спальня I|Спальня II|Гардеробная I|Гардеробная II|Лоджия I|Лоджия II'.split('|')
 const layers={
  walls:['Наружные стены',2],inner:['Перегородки',5],floor:['Покрытия пола',20],
- furniture:['Мебель',3],bath:['Сантехника',13],ac:['Кондиционер гостиной',10],light:['Освещение',15],electric:['Электрика',19],vent:['Вентиляция',17]
+ furniture:['Мебель',3],bath:['Сантехника',13],heating:['Радиаторы',8],pipes:['Разводка труб · эскиз',13],ac:['Кондиционер гостиной',10],light:['Освещение',15],electric:['Электрика',19],vent:['Вентиляция',17]
 }
 let sheet=3,chosen=null,outline,photo=null
 const pad=i=>String(i).padStart(3,'0')
@@ -215,22 +217,26 @@ titles.forEach((title,j)=>{
 function enable(id,on){
  if(id==='light')$('#lamps').checked=on
  if(id==='electric')$('#legend').hidden=!on
+ if(id==='pipes')$('#pipeLegend').hidden=!on
  groups[id].visible=on
  $('#'+id).checked=on
  if(id==='furniture')lights.update()
 }
 function apply(i){
+ beforePipes=null
+ $('#engineering').textContent='Разводка труб ↗'
  clear()
  setRoom(0)
  openSheet(i)
- for(const id in layers)enable(id,['walls','floor','inner','bath','furniture'].includes(id))
+ for(const id in layers)enable(id,['walls','floor','inner','bath','furniture','heating'].includes(id))
  if(i===2||i===4)for(const id of ['inner','bath','furniture','floor'])enable(id,false)
  if([5,6,7,20,22,24,25,28].includes(i))for(const id of ['bath','furniture'])enable(id,false)
  if([15,16,18].includes(i))enable('light',true)
  if([17,18,19].includes(i))enable('electric',true)
  if(i===13||i===14)enable('furniture',false)
  if(i===17)enable('vent',true)
- if(i===10||i===36)enable('ac',true)
+ if(i===10||i===36||design==='custom'&&[3,34].includes(i))enable('ac',true)
+ if([2,4,5,6,7,20,22,24,25,28].includes(i))enable('heating',false)
  view(i<29)
  if(i>=29){
    const [x,z]=i<=30?[408,423]:i<=32?[228,383]:i<=36?[270,187]:i<=38?[450,221]:i<=40?[445,350]:[458,84]
@@ -258,6 +264,7 @@ function compareLights(){
 }
 $('#compareLights').onclick=compareLights
 $('#lamps').onchange=e=>{enable('light',e.target.checked);render()}
+$('#views').insertAdjacentHTML('afterbegin','<p class="original-views">Исходные рендеры проекта</p>')
 for(let i=1;i<=24;i++){
  const b=document.createElement('button'),src='views/'+i+'.jpg'
  b.innerHTML='<img loading="lazy" alt="Рендер '+i+'" src="'+src+'">'
@@ -298,7 +305,58 @@ function clear(){
  if(outline){scene.remove(outline);outline.geometry.dispose();outline.material.dispose()}
  outline=chosen=null;$('#selected').hidden=true;render()
 }
+const designSelect=$('#design')
+for(const [id,preset] of Object.entries(designs))designSelect.add(new Option(preset.title,id))
+function setDesign(id,showAC=true){
+ if(!Object.hasOwn(designs,id))id='main'
+ const previous=design
+ design=id
+ designSelect.value=id
+ $('#designDescription').textContent=designs[id].description
+ changeMaterials(id)
+ if(showAC){
+   if(beforePipes){
+     beforePipes.layers=beforePipes.layers.filter(layer=>layer!=='ac')
+     if(id==='custom')beforePipes.layers.push('ac')
+   }else{
+     if(id==='custom')enable('ac',true)
+     else if(previous==='custom')enable('ac',false)
+   }
+ }
+ clear()
+ render()
+}
+designSelect.onchange=()=>setDesign(designSelect.value)
+let beforePipes=null
+$('#engineering').onclick=()=>{
+ if(!beforePipes&&groups.pipes.visible&&$('#engineering').textContent==='Вернуться к интерьеру'){
+   apply(3);tab(0);setMode('auto');view(false)
+   return
+ }
+ if(beforePipes){
+   const previous=beforePipes
+   beforePipes=null
+   for(const id in layers)enable(id,previous.layers.includes(id))
+   setMode(previous.mode)
+   $('#height').value=previous.height;height()
+   setRoom(previous.room)
+   camera.position.fromArray(previous.camera);controls.target.fromArray(previous.target)
+   camera.zoom=previous.zoom;camera.updateProjectionMatrix();controls.update()
+   $('#engineering').textContent='Разводка труб ↗'
+   render();return
+ }
+ beforePipes={layers:Object.keys(layers).filter(id=>groups[id].visible),mode,height:$('#height').value,
+   room,camera:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom}
+ clear();drawPlan(false);tab(0);setRoom(0)
+ for(const id in layers)enable(id,['walls','inner','floor','heating','pipes'].includes(id))
+ setMode('low');view(true)
+ camera.zoom=1.45;camera.updateProjectionMatrix();render()
+ $('#engineering').textContent='Вернуться к интерьеру'
+}
 function resetAll(){
+ beforePipes=null
+ $('#engineering').textContent='Разводка труб ↗'
+ setDesign('main',false)
  apply(3);tab(0)
  $('#height').value=100
  setMode('auto');height();view(false)
@@ -341,13 +399,13 @@ function selectObject(obj){
 }
 document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.parentNode.close())
 $('#note').onclick=()=>{
- $('#context').textContent=[chosen?.userData.name,'Лист '+pad(sheet),photo?'Рендер '+photo:''].filter(Boolean).join(' · ')
+ $('#context').textContent=[designs[design].title,chosen?.userData.name,'Лист '+pad(sheet),photo?'Рендер '+photo:''].filter(Boolean).join(' · ')
  $('#editor').showModal();$('textarea').focus()
 }
 $('#save').onclick=async()=>{
  const text=$('textarea').value.trim()
  if(!text)return $('textarea').focus()
- const data={curtain,room,lighting:lights.state(),mode,overlay:plan.visible,text,sheet,photo,object:chosen?.userData.name,position:chosen?.position.toArray(),camera:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom,height:$('#height').value,layers:Object.keys(layers).filter(id=>groups[id].visible)}
+ const data={design,curtain,room,lighting:lights.state(),mode,overlay:plan.visible,text,sheet,photo,object:chosen?.userData.name,position:chosen?.position.toArray(),camera:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom,height:$('#height').value,layers:Object.keys(layers).filter(id=>groups[id].visible)}
  $('#save').disabled=true
  try{
    const res=await fetch('/notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
@@ -363,6 +421,7 @@ $('#save').onclick=async()=>{
 if(location.hash.startsWith('#view=')){
  const state=JSON.parse(decodeURIComponent(location.hash.slice(6)))
  if(state.lighting)lights.restore(state.lighting)
+ setDesign(state.design,false)
  openSheet(state.sheet)
  for(const id in layers)enable(id,state.layers.includes(id))
  setRoom(state.room);setCurtain(state.curtain)
@@ -375,4 +434,5 @@ if(location.hash.startsWith('#view=')){
  controls.update()
  height()
  if(state.overlay && planPages.includes(sheet))drawPlan(true)
+ if(groups.pipes.visible)$('#engineering').textContent='Вернуться к интерьеру'
 }

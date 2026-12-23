@@ -89,11 +89,31 @@ export function bathroom({scene,group,box,round,face,label}){
  Object.assign(glass.material,{transparent:true,opacity:.34,depthWrite:false})
  glass.castShadow=false;glass.userData.pass=true
  label('Полотенцесушитель',31)
- for(const v of [411,416])face(round(276,v,1.2,79,0x817878,16),'E')
+ for(const v of [411,416]){
+   const vertical=face(round(276,v,1.2,79,0x817878,16),'E')
+   vertical.userData.design='original'
+ }
+ // Лесенка шириной около 400 мм с горизонтальными перекладинами.
+ for(const v of [409.5,429]){
+   face(round(274.8,v,1.05,47,0x9a9997,37),'E').userData.design='custom'
+   for(const y of [39,82])face(box(276.5,v,3.4,2,2,0x9a9997,y-1),'E').userData.design='custom'
+ }
+ for(let i=0;i<8;i++){
+   const rail=round(274.8,419.25,.85,19.5,0x9a9997,0)
+   rail.rotation.x=Math.PI/2;rail.position.y=39+i*6
+   face(rail,'E').userData.design='custom'
+ }
  label('Инсталляция',32)
  for(const u of [230,262])for(const [y,h] of [[0,63],[63.4,78]])face(box(u,433,31.7,2,h,0xb5aaa6,y),'S')
  face(box(246,431.5,13,1,6,black,47),'S')
  for(const u of [243,249])face(box(u,430.9,5,.3,3,grey,49),'S')
+ label('Ревизионный люк гидроузла',32)
+ // Невидимый люк под плитку, ориентировочно 600 × 800 мм.
+ const hatch=face(box(246,431.78,32,0.6,42.3,0x77736e,73),'S')
+ hatch.userData.design='custom'
+ const lid=face(box(246,431.39,31.2,.5,41.5,0xb5aaa6,73.4),'S')
+ lid.userData.design='custom'
+ face(box(259.8,431.03,1.4,.24,3.5,0x827d79,92.4),'S').userData.design='custom'
  for(const h of [63,82,101])face(box(194,426,39,12,1,grey,h),'S')
  label('Плитка K-1',32)
  for(const y of [16,32,48,64,80,96,112]){
