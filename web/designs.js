@@ -1,13 +1,12 @@
 import * as T from 'three'
 
 export const designs={
- main:{title:'Основной проект',description:'Дизайн по исходному PDF.'},
+ main:{title:'Основной проект',description:'Исходная отделка и согласованные правки.'},
  beige:{title:'Бежевый и коричневый',description:'Тёплые ткани, песочные акценты, коричневый декор.',art:'beige'},
  red:{title:'Красный и розовый',description:'Бордовые акценты, пудровые ткани и тёплое панно.',art:'red'},
  grey:{title:'Серый и чёрно-белый',description:'Серый текстиль, графитовые акценты, монохромное панно.',art:'grey'},
  dark:{title:'Альтернативы · графит',description:'Тёмная отделка, графитовый шпон и чёрная обеденная группа.',art:'grey'},
- bath:{title:'Санузел · альтернативы',description:'Светлая тумба и тёплая каменная отделка по подборке санузла.'},
- custom:{title:'Мой вариант · правки',description:'Полотенцесушитель-лесенка, люк гидроузла и кондиционер над диваном.'}
+ bath:{title:'Санузел · альтернативы',description:'Светлая тумба и тёплая каменная отделка по подборке санузла.'}
 }
 
 const palette={
@@ -37,7 +36,6 @@ export function designSwitcher(groups,render){
  return function setDesign(id){
    const p=palette[id]
    for(const {m,group,color,map,role} of items){
-     if(m.userData.design)m.visible=m.userData.design===(id==='custom'?'custom':'original')
      let next=color
      if(p&&group==='furniture'){
        if(color===0x81213e)next=p.accent

@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from './vendor/examples/jsm/utils/BufferGeometryUtils.js'
 
 // Static parts with identical finishes and selection semantics share a draw.
-// Keep each owner's local origin so the feedback coordinates stay meaningful.
+// Keep each owner's local origin so object picking stays meaningful.
 export function batchDetails(groups){
  for(const group of [groups.floor,groups.furniture,groups.bath]){
    const batches=new Map()

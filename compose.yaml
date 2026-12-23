@@ -7,5 +7,4 @@ services:
       - ./server.py:/server.py:ro
       - ./web:/web:ro
       - ./node_modules/three:/web/vendor:ro
-      - ./feedback:/feedback
     restart: unless-stopped

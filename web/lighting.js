@@ -144,6 +144,8 @@ export function lighting(scene,lamps,render){
  for(const [id,title] of Object.entries(circuits)){
    panel.querySelector('details').insertAdjacentHTML('beforeend','<label><input type="checkbox" checked id="'+id+'">'+id+' · '+title+'</label>')
  }
+ const presets=[[85,0,0,85],[10,90,80,30]]
+ const presetButtons=[...panel.querySelectorAll('.presets button')]
  let curtain=0
  function state(){
    return {levels:sliders.map(([id])=>+get(id).value),off:Object.keys(circuits).filter(id=>!get(id).checked)}
@@ -151,6 +153,7 @@ export function lighting(scene,lamps,render){
  function update(){
    const {levels,off}=state()
    const [day,main,led,base]=levels.map(x=>x/100)
+   presetButtons.forEach((b,i)=>b.setAttribute('aria-pressed',off.length===0&&levels.every((v,j)=>v===presets[i][j])))
    sliders.forEach(([id],i)=>get(id).previousElementSibling.value=levels[i]+'%')
    sun.intensity=day*1.45;windows[0].intensity=day*5500*(get('furniture')?.checked?[1,.56,.09][curtain]:1);windows[1].intensity=day*5500
    fill.intensity=base*1.8;overhead.intensity=base*1.15
@@ -172,8 +175,7 @@ export function lighting(scene,lamps,render){
    for(const id of Object.keys(circuits))get(id).checked=!off.includes(id)
    update()
  }
- const presets=[[85,0,0,85],[10,90,80,30],[0,0,85,10]]
- panel.querySelectorAll('.presets button').forEach((b,i)=>b.onclick=()=>restore({levels:presets[i]}))
+ presetButtons.forEach((b,i)=>b.onclick=()=>restore({levels:presets[i]}))
  panel.oninput=update
  restore({levels:presets[0]})
  return {state,restore,update,setCurtain(i){curtain=i;update()},reset(){restore({levels:presets[0]})}}

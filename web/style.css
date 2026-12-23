@@ -2,12 +2,11 @@
 body{margin:0;color:#292c2c;font:15px system-ui;background:#f2f1ed}
 header,nav,.ends,.row,#tools{display:flex;align-items:center}
 header{height:72px;background:white;padding:0 26px;gap:12px;border-bottom:1px solid #ddd}
-svg,#note,#save{background:#235c50;color:white;border-radius:10px}
+header svg{background:#235c50;color:white;border-radius:10px}
 b{font-size:19px;letter-spacing:-.5px}
 span,p,.ends{color:#747876}
 button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:10px 12px;border-radius:9px;font-weight:500}
 button:hover,a:hover,.row:hover{background:#eff4f2}
-#note{margin-left:auto}
 main{height:calc(100dvh - 72px);display:grid;grid-template-columns:1fr 334px}
 #stage{position:relative;min-width:0;min-height:0;background:radial-gradient(#faf9f6,#eae9e4)}
 canvas{display:block;width:100%;height:100%}
@@ -23,14 +22,12 @@ input{accent-color:#235c50;margin:0;width:18px;height:18px}
 .ends{justify-content:space-between;font-size:12px}
 .row button,small{font:13px monospace;color:#697572}
 p{font-size:14px;line-height:1.55}
-#tools,#selected,#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;background:white;padding:6px;border-radius:15px;box-shadow:0 3px 24px #26281d19;white-space:nowrap}
-#tools .active,#toast{background:#235c50;color:white}
+#tools,#selected{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;background:white;padding:6px;border-radius:15px;box-shadow:0 3px 24px #26281d19;white-space:nowrap}
+#tools .active{background:#235c50;color:white}
 #selected{top:15px;bottom:auto;padding-left:14px}
-#toast{bottom:84px;padding:15px;z-index:3}
 dialog{width:min(460px,95vw);border:0;border-radius:18px;padding:24px}
 dialog::backdrop{background:#20232280}
 .close{position:absolute;right:8px;top:8px;background:white;font-size:22px}
-textarea{width:100%;height:110px;font:inherit;padding:10px;border:1px solid #bbb;border-radius:10px}
 img{width:100%;object-fit:contain;max-height:68vh;border-radius:8px}
 #preview{width:min(95vw,1100px)}
 #sheets button,#views button{width:100%;text-align:left;font-size:14px}
@@ -66,7 +63,6 @@ details input{flex-shrink:0}
  #roomBar{top:6px;left:8px}
  #tools button{padding:8px 9px}
  #selected{top:44px;font-size:12px}
- #rows{display:grid;grid-template-columns:1fr 1fr;gap:4px}
  .row{font-size:13px}
  .row button{padding:5px}
  .row label{gap:5px}
@@ -76,7 +72,6 @@ details input{flex-shrink:0}
 #selected{max-width:min(92%,520px);font-size:14px}
 #tools,#selected,#roomBar{z-index:1}
 #tools{bottom:10px}
-#toast{z-index:4}
 
 #compareLights{margin-top:12px;width:100%;background:#e5efea;color:#235c50}
 #roomBar{z-index:3}
@@ -93,7 +88,7 @@ details input{flex-shrink:0}
 #scenes img{width:46px;height:35px;object-fit:cover;border-radius:6px}
 #scenes [aria-current=true]{background:#e5efea}
 #scenes [aria-current=true]:after{content:"✓";margin-left:auto}
-#curtains [aria-pressed=true]{background:#235c50;color:white}
+#curtains [aria-pressed=true],#lighting .presets [aria-pressed=true]{background:#235c50;color:white}
 @media(max-width:740px){
  #reset{top:6px;right:8px}
  #roomBar summary,#reset{font-size:12px;padding:9px}
@@ -104,7 +99,18 @@ details input{flex-shrink:0}
 #designControl label{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:1px;color:#65746f;margin-bottom:6px}
 #design{width:100%;padding:10px 9px;font:600 14px system-ui;color:#24473f;background:#f1f5f3;border:1px solid #d7e2dd;border-radius:9px}
 #designDescription{font-size:12px;margin:6px 0 8px;line-height:1.4}
-#engineering{width:100%;background:#e5efea;color:#235c50;padding:9px;font-size:13px}
 .pipe-key{display:flex;align-items:center;gap:9px;font-size:13px;margin:7px 0}
 .pipe-key i{width:11px;height:11px;border-radius:50%}
 .original-views{column-span:all;margin:4px 0 10px}
+
+#menuToggle{margin-left:auto;border:1px solid #d7e2dd;color:#235c50;background:#edf4f1;white-space:nowrap}
+main.menu-closed{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#panel[hidden]{display:none}
+#designControl{padding:18px 0 0}
+#rows h4{font-size:12px;color:#65746f;font-weight:600;margin:14px 0 2px}
+#rows h4:first-child{margin-top:4px}
+@media(max-width:740px){
+ #menuToggle{font-size:12px;padding:8px}
+ main.menu-closed{grid-template-rows:minmax(0,1fr)}
+ #interiorRows,#engineeringRows{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+}

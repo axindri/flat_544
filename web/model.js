@@ -307,31 +307,31 @@ export function build(scene){
  const label=(title,i=19)=>{name=title;page=i}
  layer('bath','Санузел',13)
  bathroom({scene,group,box,round,face,label})
- // 010 — ось в 500 мм от оконной стены. Пропорции корпуса по 036.
- layer('ac','Кондиционер гостиной',10)
- const acZ=upper+mm(500),acY=mm(2450),angle=Math.atan2(12,105)
- const acX=207-(acZ-76)*12/105+.55
- function acPart(depth,dy,length,thickness,height,color,radius){
-   const part=box(acX+depth*Math.cos(angle),acZ+depth*Math.sin(angle),thickness,length,height,color,acY+dy-height/2,radius)
-   part.rotation.y=-angle
-   face(part,'W').userData.design='original'
- }
- acPart(5,0,mm(750),10,mm(390),ivory,1.5)
- acPart(10,-7,36,.35,2.4,dark,.15)
- acPart(10.3,-7.6,35,.7,.55,cream,.2)
- acPart(10,6.8,36,.25,.45,grey,.1)
- // Перенос над диваном по рендерам 9–10. На плане 010 блок у ТВ.
- for(const [depth,dy,length,thickness,height,color,r] of [
-   [5,0,mm(750),10,mm(390),ivory,1.5],[10,-7,36,.35,2.4,dark,.15],
-   [10.3,-7.6,35,.7,.55,cream,.2],[10,6.8,36,.25,.45,grey,.1]
+ // Согласованная правка: два блока на противоположных гранях общей
+ // перегородки, над диваном и напротив кровати. Оси совпадают.
+ layer('ac','Кондиционеры',10)
+ const acZ=z+mm(500),acY=mm(2530)
+ const acOutlets=[]
+ for(const [title,wallX,dir] of [
+   ['Кондиционер гостиной',x-t,-1],
+   ['Кондиционер спальни',x,1]
  ]){
-   const m=box(x-t-depth-.3,acZ,thickness,length,height,color,acY+dy-height/2,r)
-   face(m,'X').userData.design='custom'
+   label(title,10)
+   for(const [depth,dy,length,thickness,height,color,r] of [
+     [5,0,mm(750),10,mm(300),ivory,1.5],
+     [10,-5.6,36,.35,2.2,dark,.15],
+     [10.3,-6.1,35,.7,.55,cream,.2],
+     [10,5.3,36,.25,.45,grey,.1]
+   ]){
+     const m=box(wallX+dir*(depth+.3),acZ,thickness,length,height,color,acY+dy-height/2,r)
+     face(m,'X')
+   }
+   acOutlets.push([wallX+dir*5.3,acY-mm(150),acZ+mm(375)])
  }
  layer('heating','Радиаторы',8)
  radiators({box,label,face})
  layer('pipes','Разводка труб · эскиз',13)
- plumbing(group)
+ plumbing(group,acOutlets)
  layer('light','Освещение',15)
  const lamps=fixtures({scene,box,round,line,label})
  layer('electric','Электрика',19)

@@ -15,6 +15,16 @@ export function updateWalls(groups,camera,controls,mode,percent){
    for(const m of group.children){
      const {side,alpha,section}=m.userData
      if(!side)continue
+     if(group===groups.ac&&groups.pipes.visible){
+       // The engineering cutaway keeps both indoor units visible as route endpoints.
+       m.material.clippingPlanes=[]
+       m.material.opacity=1
+       if(m.material.transparent){m.material.transparent=false;m.material.needsUpdate=true}
+       m.material.depthWrite=true
+       m.userData.pass=false
+       m.castShadow=false
+       continue
+     }
      m.material.clipShadows=true
      const interior=side==='X'||side==='Z'
      let facing=toward[side]
