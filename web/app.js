@@ -63,36 +63,61 @@ function navigate(){
  },150)
 }
 const lights=lighting(scene,lamps,render)
-const picker=$('#roomBar'),trigger=picker.querySelector('summary')
-let room=0,curtain=0,design='main',beforePipes=null
+let room=0,lastRoom=0,curtain=0,design='main',beforePipes=null
 const scenes=['Вся квартира','Прихожая','Санузел','Кухня-гостиная','Спальня','Гардеробная','Лоджия','Пирог пола','Натяжной потолок']
-const options=scenes.map((name,i)=>{
- const b=document.createElement('button')
- const photo=[0,11,21,9,14,1,18][i]
- const thumb=i>=7?'pages/p-'+(i===7?'21':'23')+'.jpg':photo?'views/'+photo+'.jpg':'pages/p-03.jpg'
- b.innerHTML='<img alt="" src="'+thumb+'">'+name
- b.onclick=()=>{setRoom(i);drawPlan(false);focusRoom();trigger.focus()}
- $('#scenes').append(b)
- return b
-})
+function selectScene(i){
+ setRoom(i);drawPlan(false);focusRoom()
+}
+function scenePicker(id,entries){
+ const picker=$('#'+id),trigger=picker.querySelector('summary')
+ const options=entries.map(({index,title,thumb})=>{
+   const b=document.createElement('button')
+   b.innerHTML='<img alt="" src="'+thumb+'">'+title
+   b.onclick=()=>{selectScene(index<0?lastRoom:index);trigger.focus()}
+   picker.querySelector('.scene-options').append(b)
+   return b
+ })
+ document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))picker.open=false})
+ picker.onkeydown=e=>{
+   if(e.key==='Escape'){picker.open=false;trigger.focus()}
+   if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+     e.preventDefault();picker.open=true
+     const j=options.indexOf(e.target)
+     const selected=Math.max(0,options.findIndex(b=>b.getAttribute('aria-current')==='true'))
+     options[j<0?selected:(j+(e.key==='ArrowDown'?1:-1)+options.length)%options.length].focus()
+   }
+ }
+ return {picker,trigger,options}
+}
+const roomPicker=scenePicker('roomBar',scenes.slice(0,7).map((title,index)=>{
+ const photo=[0,11,21,9,14,1,18][index]
+ return {index,title,thumb:photo?'views/'+photo+'.jpg':'pages/p-03.jpg'}
+}))
+const detailPicker=scenePicker('detailBar',[
+ {index:-1,title:'Без разреза',thumb:'pages/p-03.jpg'},
+ {index:7,title:'Пирог пола',thumb:'pages/p-21.jpg'},
+ {index:8,title:'Натяжной потолок',thumb:'pages/p-23.jpg'}
+])
+for(const [a,b] of [[roomPicker,detailPicker],[detailPicker,roomPicker]]){
+ a.picker.ontoggle=()=>{if(a.picker.open)b.picker.open=false}
+}
 function setRoom(i){
  room=Number.isInteger(i)&&scenes[i]?i:0
+ if(room<7)lastRoom=room
  activeDetail=details[room-7]||null
- $('#sectionInfo').hidden=!activeDetail
- $('#sectionInfo').textContent=activeDetail?.description||''
- picker.open=false
- trigger.textContent=scenes[room]
- options.forEach((b,j)=>b.setAttribute('aria-current',j===room))
-}
-document.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))picker.open=false})
-picker.onkeydown=e=>{
- if(e.key==='Escape'){picker.open=false;trigger.focus()}
- if(['ArrowUp','ArrowDown'].includes(e.key)){
-   e.preventDefault()
-   picker.open=true
-   const j=options.indexOf(e.target)
-   options[j<0?room:(j+(e.key==='ArrowDown'?1:-1)+options.length)%options.length].focus()
+ const info=$('#sectionInfo')
+ info.hidden=!activeDetail
+ info.textContent=activeDetail?.description||''
+ if(activeDetail){
+   const link=document.createElement('button'),page=room===7?21:23
+   link.textContent='Лист '+pad(page)+' ↗';link.onclick=()=>openSheet(page)
+   info.append(link)
  }
+ roomPicker.picker.open=detailPicker.picker.open=false
+ roomPicker.trigger.textContent=scenes[lastRoom]
+ detailPicker.trigger.textContent=activeDetail?scenes[room]:'Разрезы'
+ roomPicker.options.forEach((b,j)=>b.setAttribute('aria-current',room===j))
+ detailPicker.options.forEach((b,j)=>b.setAttribute('aria-current',j===(room>=7?room-6:0)))
 }
 function setCurtain(i){
  curtain=[0,1,2].includes(i)?i:0
@@ -186,11 +211,22 @@ const pad=i=>String(i).padStart(3,'0')
 function tab(i){
  document.querySelectorAll('nav button').forEach((b,j)=>{
    b.classList.toggle('active',i===j)
-   $('#'+['layers','lighting','sheets','views'][j]).hidden=i!==j
+   $('#'+['layers','parameters','sheets','views'][j]).hidden=i!==j
  })
  $('aside').scrollTop=0
 }
 document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>i===2?openSheet(sheet):tab(i))
+const paramKind=$('#paramKind')
+function showParams(kind,open=true){
+ paramKind.value=kind
+ for(const section of document.querySelectorAll('[data-param]'))section.hidden=section.dataset.param!==kind
+ if(open){
+   if(panel.hidden)menuToggle.click()
+   tab(1)
+ }
+}
+paramKind.onchange=()=>showParams(paramKind.value,false)
+
 function showImage(src,url){
  $('#preview img').src=src;$('#preview a').href=url
  $('#preview').showModal()
@@ -201,6 +237,11 @@ const select=$('#sheets select')
 const planPages=[2,3,4,5,6,7,8,10,11,13,15,17,18,19,20,22,24,25,28]
 const overlay=document.createElement('button')
 select.after(overlay)
+const sectionLink=document.createElement('button')
+sectionLink.hidden=true
+overlay.after(sectionLink)
+sectionLink.onclick=()=>selectScene([20,21].includes(sheet)?7:8)
+
 const plan=new T.Mesh(new T.PlaneGeometry(403,441),new T.MeshBasicMaterial({
  transparent:true,depthTest:false,depthWrite:false,opacity:.62,premultipliedAlpha:true,
  blending:T.CustomBlending,blendSrc:T.DstColorFactor,blendDst:T.OneMinusSrcAlphaFactor
@@ -229,6 +270,8 @@ function openSheet(i){
  sheet=i;select.value=i
  $('#sheets img').src='pages/p-'+String(i).padStart(2,'0')+'.jpg'
  overlay.hidden=!planPages.includes(i)
+ sectionLink.hidden=![20,21,22,23].includes(i)
+ sectionLink.textContent=[20,21].includes(i)?'Открыть пирог пола в 3D ↗':'Открыть разрез потолка в 3D ↗'
  drawPlan(false)
  tab(2)
 }
@@ -242,6 +285,7 @@ titles.forEach((title,j)=>{
 const pipeFilter=$('#pipeFilter')
 function filterPipes(value){
  pipeFilter.value=value
+ for(const key of document.querySelectorAll('[data-system]'))key.hidden=value!=='all'&&key.dataset.system!==value
  const categories={heating:['supply','return'],water:['hot','cold','drain'],condensate:['condensate']}
  for(const m of groups.pipes.children){
    const {pipeKind,pipeCategory}=m.userData
@@ -249,11 +293,12 @@ function filterPipes(value){
  }
  render()
 }
-pipeFilter.onchange=()=>filterPipes(pipeFilter.value)
+pipeFilter.onchange=()=>{
+ const value=pipeFilter.value
+ if(!groups.pipes.visible)setPipesView(true)
+ filterPipes(value)
+}
 function enable(id,on){
- if(id==='light')$('#lamps').checked=on
- if(id==='electric')$('#legend').hidden=!on
- if(id==='pipes')$('#pipeLegend').hidden=!on
  groups[id].visible=on
  $('#'+id).checked=on
  if(id==='furniture')lights.update()
@@ -269,7 +314,9 @@ function apply(i){
  if([15,16,18].includes(i))enable('light',true)
  if([17,18,19].includes(i))enable('electric',true)
  if(i===13||i===14)enable('furniture',false)
- if(i===8||i===13){enable('furniture',false);enable('ac',false);enable('pipes',true);filterPipes(i===8?'heating':'water')}
+ if(i===8||i===13){enable('furniture',false);enable('ac',false);enable('pipes',true);filterPipes(i===8?'heating':'water');showParams('pipes',false)}
+ if([15,16,18].includes(i))showParams('light',false)
+ if(i===19)showParams('electric',false)
  if(i===17)enable('vent',true)
  if([2,4,5,6,7,20,22,24,25,28].includes(i)){enable('heating',false);enable('ac',false)}
  view(i<29)
@@ -281,15 +328,23 @@ function apply(i){
  }
  render()
 }
+const layerParams={walls:'walls',inner:'walls',furniture:'curtains',light:'light',pipes:'pipes',electric:'electric'}
 for(const [id,[title,i]] of Object.entries(layers)){
  const row=document.createElement('div')
  row.className='row'
  row.innerHTML='<label><input type="checkbox" id="'+id+'">'+title+'</label><button title="Открыть лист">'+pad(i)+' ↗</button>'
  $('#'+(['walls','inner','floor','furniture','bath'].includes(id)?'interiorRows':'engineeringRows')).append(row)
- row.querySelector('button').onclick=()=>id==='light'?compareLights():openSheet(i)
+ row.querySelector('button').onclick=()=>openSheet(i)
+ if(layerParams[id]){
+   const settings=document.createElement('button')
+   settings.className='layer-settings';settings.textContent='⚙'
+   settings.title='Параметры · '+title;settings.setAttribute('aria-label',settings.title)
+   settings.onclick=()=>showParams(layerParams[id])
+   row.append(settings)
+ }
  $('#'+id).onchange=e=>{
-   if(id==='pipes'){setPipesView(e.target.checked);return}
-   clear();drawPlan(false);sheet=i;enable(id,e.target.checked);render()
+   if(id==='pipes'){setPipesView(e.target.checked);if(e.target.checked)showParams('pipes');return}
+   clear();drawPlan(false);sheet=i;enable(id,e.target.checked);if(id==='electric'&&e.target.checked)showParams('electric');render()
  }
 }
 function compareLights(){
@@ -301,7 +356,6 @@ function compareLights(){
  drawPlan(true)
 }
 $('#compareLights').onclick=compareLights
-$('#lamps').onchange=e=>{enable('light',e.target.checked);render()}
 $('#views').insertAdjacentHTML('afterbegin','<p class="original-views">Исходные рендеры проекта</p>')
 for(let i=1;i<=24;i++){
  const b=document.createElement('button'),src='views/'+i+'.jpg'
@@ -322,7 +376,7 @@ for(const [index,[x,z,h,code,place]] of frames.entries()){
  row.textContent=place+' · '+h+' мм'
  row.title=[...code].map(c=>symbols[c][0]).join(', ')
  row.onclick=()=>{
-   clear()
+   clear();setRoom(0);enable('electric',true)
    controls.target.set(x,h/18.9,z)
    camera.position.copy(controls.target).add(new T.Vector3(x>360?-400:400,330,z<260?550:-550))
    camera.zoom=6
@@ -375,7 +429,7 @@ function setPipesView(on){
    room,camera:camera.position.toArray(),target:controls.target.toArray(),zoom:camera.zoom,top:$('#top').classList.contains('active')}
  setRoom(0)
  for(const id in layers)enable(id,['walls','inner','floor','heating','pipes','ac'].includes(id))
- filterPipes('all')
+ filterPipes(pipeFilter.value)
  setMode('auto');view(true)
  camera.zoom=1.45;camera.updateProjectionMatrix();render()
 }
@@ -383,6 +437,7 @@ function resetAll(){
  collectorOpen=false;collectorAccess(false)
  beforePipes=null
  setDesign('main')
+ filterPipes('all');showParams('design',false)
  apply(3);tab(0)
  $('#height').value=100
  setMode('auto');height();view(false)

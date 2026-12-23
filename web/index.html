@@ -1,27 +1,31 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Квартира 544 · 3D</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js"}}</script>
 <header><svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="white" stroke-width="2"><path d="M7 14 18 8 29 14 18 20Z M7 19 18 25 29 19 M7 24 18 30 29 24"/></svg><b>Квартира 544</b><span>46,11 м²</span><button id="menuToggle" aria-controls="panel" aria-expanded="true">Скрыть меню</button></header>
 <main>
 <section id="stage">
 <div id="selected" hidden></div>
-<details id="roomBar"><summary aria-label="Выбор сцены"></summary><div id="scenes"></div></details>
+<div id="scenePickers">
+<details id="roomBar"><summary aria-label="Выбор помещения"></summary><div id="scenes" class="scene-options"></div></details>
+<details id="detailBar"><summary aria-label="Выбор разреза"></summary><div id="detailsMenu" class="scene-options"></div></details>
+</div>
 <button id="reset" title="Вернуть исходный вид, слои, свет и шторы">↺ Сбросить всё</button>
 <div id="tools"><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button><button id="iso" class="active">3D</button><button id="top">Сверху</button><button id="export" title="Сохранить ракурс">↓ PNG</button></div>
 </section>
-<aside id="panel"><nav><button class="active">Слои</button><button>Свет</button><button>Листы</button><button>Рендеры</button></nav>
-<div id="layers"><p id="sectionInfo" hidden></p><div id="designControl"><label for="design">Вариант дизайна</label><select id="design"></select><p id="designDescription"></p></div><h3>Стены</h3><div id="modes"><button data-mode="low">Срез</button><button data-mode="auto">Авто</button><button data-mode="full">Целиком</button></div><p id="hint"></p><input type="range" min="5" max="100" aria-label="Высота среза" value="100" id="height"><div class="ends">Высота среза<span id="meters">2,87 м</span></div><h3>Шторы в гостиной</h3><div id="curtains" class="presets"><button>Открыты</button><button>Наполовину</button><button>Закрыты</button></div><h3>Видимость</h3><div id="rows"><h4>Интерьер</h4><div id="interiorRows"></div><h4>Инженерия</h4><div id="engineeringRows"></div></div><div id="pipeLegend" hidden><h3>Разводка · эскиз</h3><select id="pipeFilter" aria-label="Система труб"><option value="all">Все коммуникации</option><option value="heating">Только отопление</option><option value="water">Водоснабжение и канализация</option><option value="condensate">Отвод конденсата</option></select>
-<div class="pipe-key"><i style="background:#ea8b19"></i>Отопление · подача</div>
-<div class="pipe-key"><i style="background:#9c5423"></i>Отопление · обратка</div>
-<div class="pipe-key"><i style="background:#1979dc"></i>Холодная вода</div>
-<div class="pipe-key"><i style="background:#f04444"></i>Горячая вода</div>
-<div class="pipe-key"><i style="background:#65717d"></i>Канализация</div>
-<div class="pipe-key"><i style="background:#087e87"></i>Конденсат кондиционеров</div><p>Ввод отопления и ХВС/ГВС под дверью по фото и уточнению владельца. Две независимые пары отопления от доступного коллектора, соединения только над полом. Точки по 008, 010 и 013; трассы и отметки предположительные. Конденсат идёт по стенам гостиной, под подоконником, за панелями и кухонными шкафами к обслуживаемому сифону под мойкой. Уклон и монтажные зазоры требуется проверить.</p></div><div id="legend" hidden><h3>Обозначения · 019</h3><div id="keys"></div><p>На схеме три терморегулятора, в ведомости два. У кровати число клавиш на 018 и 019 различается. Расстановка по 019.</p></div></div>
-<div id="lighting" hidden><h3>Сценарий</h3><div class="presets"><button>День</button><button>Вечер</button></div>
-<div class="levels"></div><label><input id="lamps" type="checkbox">Показать приборы и ленты</label><button id="compareLights">Сверить с планом 015 ↗</button><p>Яркость ориентировочная. Отображение самих приборов включается в слоях.</p>
-<details><summary>Группы · лист 018</summary></details></div>
+<aside id="panel"><nav><button class="active">Слои</button><button>Параметры</button><button>Листы</button><button>Рендеры</button></nav>
+<p id="sectionInfo" hidden></p><div id="parameters" hidden><h3>Настройки</h3><select id="paramKind" aria-label="Группа параметров"><optgroup label="Интерьер"><option value="design">Дизайн</option><option value="walls">Стены</option><option value="curtains">Шторы</option></optgroup><optgroup label="Инженерия"><option value="light">Свет</option><option value="pipes">Разводка труб</option><option value="electric">Электрика</option></optgroup></select><section data-param="design"><div id="designControl"><label for="design">Вариант дизайна</label><select id="design"></select><p id="designDescription"></p></div></section><section data-param="walls" hidden><h3>Стены</h3><div id="modes"><button data-mode="low">Срез</button><button data-mode="auto">Авто</button><button data-mode="full">Целиком</button></div><p id="hint"></p><input type="range" min="5" max="100" aria-label="Высота среза" value="100" id="height"><div class="ends">Высота среза<span id="meters">2,87 м</span></div></section><section data-param="curtains" hidden><h3>Шторы в гостиной</h3><div id="curtains" class="presets"><button>Открыты</button><button>Наполовину</button><button>Закрыты</button></div></section><section id="pipeLegend" data-param="pipes" hidden><h3>Разводка · эскиз</h3><select id="pipeFilter" aria-label="Система труб"><option value="all">Все коммуникации</option><option value="heating">Только отопление</option><option value="water">Водоснабжение и канализация</option><option value="condensate">Отвод конденсата</option></select>
+<div class="pipe-key" data-system="heating"><i style="background:#ea8b19"></i>Отопление · подача</div>
+<div class="pipe-key" data-system="heating"><i style="background:#9c5423"></i>Отопление · обратка</div>
+<div class="pipe-key" data-system="water"><i style="background:#1979dc"></i>Холодная вода</div>
+<div class="pipe-key" data-system="water"><i style="background:#f04444"></i>Горячая вода</div>
+<div class="pipe-key" data-system="water"><i style="background:#65717d"></i>Канализация</div>
+<div class="pipe-key" data-system="condensate"><i style="background:#087e87"></i>Конденсат кондиционеров</div><details class="param-notes"><summary>Привязки и примечания</summary><p>Ввод отопления и ХВС/ГВС под дверью по фото и уточнению владельца. Две независимые пары отопления от доступного коллектора, соединения только над полом. Точки по 008, 010 и 013; трассы и отметки предположительные. Конденсат идёт по стенам гостиной, под подоконником, за панелями и кухонными шкафами к обслуживаемому сифону под мойкой. Уклон и монтажные зазоры требуется проверить.</p></details></section><section id="legend" data-param="electric" hidden><h3>Обозначения · 019</h3><div id="keys"></div><p>На схеме три терморегулятора, в ведомости два. У кровати число клавиш на 018 и 019 различается. Расстановка по 019.</p></section>
+<section id="lighting" data-param="light" hidden><h3>Сценарий</h3><div class="presets"><button>День</button><button>Вечер</button></div>
+<div class="levels"></div><button id="compareLights">Сверить с планом 015 ↗</button><p>Яркость ориентировочная. Отображение самих приборов включается в слоях.</p>
+<details><summary>Группы · лист 018</summary></details></section></div><div id="layers"><h3>Видимость</h3><div id="rows"><h4>Интерьер</h4><div id="interiorRows"></div><h4>Инженерия</h4><div id="engineeringRows"></div></div></div>
 <div id="sheets" hidden></div><div id="views" hidden></div>
 </aside></main>
 <dialog id="preview"><button class="close">×</button><img><a target="_blank">Открыть оригинал ↗</a></dialog>
